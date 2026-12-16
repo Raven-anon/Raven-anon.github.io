@@ -122,8 +122,13 @@ function enablePages(document=window.document,editor=false){
   el.animate([{opacity:0,transform:'translate('+x+'px,'+y+'px)'},{opacity:1,transform:'none'}],
    {duration:340,delay,fill:'backwards',easing:'cubic-bezier(.22,.72,.22,1)'})
  }
- function route(instant=false){
+ function route(instant=false,keyboard=false){
   const card=cards.find(c=>'#post/'+c.dataset.id===(editor?localHash:location.hash))
+  const section=card?'#'+panels.get(card).parentElement.id:editor?localHash:win.location.hash
+  document.querySelectorAll('nav a').forEach(a=>{
+   if(a.hash===section)a.setAttribute('aria-current','location')
+   else a.removeAttribute('aria-current')
+  })
   if(!card&&!previous)return
   page.querySelectorAll('video').forEach(video=>video.pause())
   page.hidden=!card
@@ -143,7 +148,7 @@ function enablePages(document=window.document,editor=false){
    page.dataset.type=panels.get(card).parentElement.id
    document.title=heading.querySelector('h3').textContent+' · '+homeTitle
    win.scrollTo(0,0)
-   if(!editor)page.firstChild.focus({preventScroll:true})
+   if(!editor&&keyboard)page.firstChild.focus({preventScroll:true})
   }else{
    document.title=homeTitle
    panels.get(previous).firstChild.focus({preventScroll:true})
@@ -155,19 +160,23 @@ function enablePages(document=window.document,editor=false){
   previous=card
   if(instant===true)return
   if(card){
-   enter(page,14,0)
-   enter(page.querySelector('.heading'),0,10,45)
+   enter(page.querySelector('.heading h3'),0,8,0)
    enter(page.querySelector('article'),0,12,85)
-  }else enter(main,-10,0)
+  }else main.querySelectorAll('.projectRow h3').forEach(title=>enter(title,0,5))
  }
- if(editor)return
- if(!location.hash){
-  enter(main.querySelector('.cover div'),0,10,40)
-  enter(main.querySelector('.shelf'),0,12,90)
-  main.querySelectorAll('.cover b').forEach((tile,i)=>{
-   if([0,3,7].includes(i)&&!win.matchMedia('(prefers-reduced-motion: reduce)').matches)
-    tile.animate([{backgroundColor:'var(--paper)'},{}],{duration:420,delay:i*28,fill:'backwards',easing:'ease-out'})
+ if(editor){
+  document.querySelectorAll('header a,footer a').forEach(a=>a.onclick=e=>{
+   e.preventDefault()
+   localHash=a.hash
+   route(true)
+   if(localHash)document.querySelector(localHash)?.scrollIntoView()
+   else win.scrollTo(0,0)
   })
+  route(true)
+  return
+ }
+ if(!location.hash){
+  main.querySelectorAll('.projectRow h3').forEach(title=>enter(title,0,5,35))
  }
  addEventListener('popstate',route)
  addEventListener('keydown',e=>{if(e.key==='Escape'&&previous)back()})

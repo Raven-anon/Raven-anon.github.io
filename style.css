@@ -1,16 +1,17 @@
 *{box-sizing:border-box}
-:root{--ink:#121310;--paper:#faf9f2;--red:#e83120;--blue:#103ea5;--yellow:#ffcf16;--bar:8px}
+:root{--ink:#121310;--paper:#faf9f2;--red:#e83120;--blue:#103ea5;--yellow:#ffcf16;--bar:8px;--columns:9fr minmax(0,42fr) 13fr 24fr 12fr}
+html{background:var(--paper);scrollbar-gutter:stable}
 body{width:min(1160px,92%);margin:auto;background:var(--paper);color:var(--ink);font:16px/1.7 Arial,"Microsoft YaHei",sans-serif}
 header,nav,.brand,h2,footer{display:flex;justify-content:space-between;align-items:center}
-header{height:80px}
+header{min-height:80px;gap:14px;flex-wrap:wrap}
 .brand{gap:12px;font-size:21px;font-weight:900}
-i{width:30px;height:30px;background:linear-gradient(90deg,transparent 57%,var(--ink) 57% 68%,var(--red) 68%),linear-gradient(var(--yellow) 42%,var(--ink) 42% 54%,var(--blue) 54%)}
-nav{gap:36px;font-size:15px;font-weight:bold}
+i{flex:none;width:30px;height:30px;background:linear-gradient(90deg,transparent 57%,var(--ink) 57% 68%,var(--red) 68%),linear-gradient(var(--yellow) 42%,var(--ink) 42% 54%,var(--blue) 54%)}
+nav{flex:none;gap:36px;font-size:15px;font-weight:bold}
 a{color:inherit;text-decoration:none}
-a:hover,summary:hover h3{color:var(--blue)}
+
 main{border:var(--bar) solid}
 .cover,.shelf{display:grid;background:var(--ink);gap:var(--bar);border-bottom:var(--bar) solid}
-.cover{grid-template-columns:9fr 42fr 13fr 24fr 12fr;grid-template-rows:1fr 1.65fr 1fr .56fr;height:clamp(360px,34vw,440px)}
+.cover{grid-template-columns:var(--columns);grid-template-rows:1fr 1.65fr 1fr .56fr;height:clamp(360px,34vw,440px)}
 .cover>* , .shelf section{background:var(--paper)}
 .cover div{grid-area:1/2/4/3;display:flex;flex-direction:column;justify-content:center;padding-left:10%}
 .cover b:nth-child(1){grid-area:1/1/3;background:var(--yellow)}
@@ -25,7 +26,11 @@ small{font:bold 12px/1.5 Arial,"Microsoft YaHei",sans-serif;letter-spacing:1.5px
 h1{font-size:clamp(48px,7vw,88px);line-height:1.2;margin:18px 0;letter-spacing:-.04em}
 p{margin:0}
 .cover p{font-size:17px;letter-spacing:1px}
-.shelf{grid-template-columns:51fr 49fr}
+@media(min-width:761px){
+ .shelf{grid-template-columns:var(--columns)}
+ #life{grid-column:1/3}
+ #research{grid-column:3/6}
+}
 h2{margin:0;padding:16px 6%;font-size:26px;border-bottom:4px solid}
 #life h2{background:var(--blue);color:white;border-color:var(--ink)}
 #research h2{background:var(--yellow)}
@@ -44,16 +49,16 @@ footer h2{padding:0;border:none;font-size:19px}
 main{margin-bottom:40px}
 @media(max-width:760px){
 :root{--bar:5px}
-header{height:64px}.brand{font-size:16px;gap:6px}i{width:20px;height:20px}
-nav{gap:10px;font-size:12px}
-.cover{grid-template-columns:6fr 62fr 7fr 16fr 9fr;height:285px}
-.cover div{padding-left:6%}
+header{height:auto;min-height:64px;flex-wrap:wrap;gap:0 6px}.brand{font-size:16px;gap:6px}i{width:20px;height:20px}
+nav{gap:2px;font-size:13px}nav a{display:grid;place-items:center;padding:0 5px;min-height:44px;min-width:44px}
+.cover{grid-template-columns:6fr minmax(0,62fr) 7fr 16fr 9fr;height:auto;min-height:clamp(248px,70vw,325px);grid-template-rows:1fr 1.65fr 1fr .56fr}
+.cover div{padding:24px 6%;min-width:0;overflow-wrap:anywhere}
 h1{font-size:clamp(32px,10vw,65px)}.cover p{font-size:13px;letter-spacing:0}
 small{font-size:10px;letter-spacing:1px}
 .shelf{grid-template-columns:100%}
 h2{font-size:21px;padding:12px 5%}h3{font-size:18px}span{font-size:14px}
 details{padding:16px 5%}
-footer{display:block;border-width:12px}footer p{margin:8px 0}
+footer{align-items:start;gap:6px;border-width:10px;padding:16px 4%}footer p{margin:6px 0 0}
 }
 .cover p{white-space:pre-line}
 .cover div{overflow:auto}
@@ -71,18 +76,17 @@ article.right{flex-direction:row-reverse}
 }
 details>figure,details>pre,details>h4{margin:20px 0 0}
 details h4{font-size:21px;border-left:7px solid var(--red);padding-left:10px}
-details pre{background:var(--ink);color:white;padding:16px;white-space:pre-wrap;overflow-wrap:anywhere}
-.resource{display:inline-block;max-width:100%;margin:16px 10px 0 0;padding:6px 13px;border:2px solid black;font-weight:bold;background:var(--yellow)}
-.resource:hover{background:var(--blue);color:white}
-.shelf{grid-template-columns:minmax(0,51fr) minmax(0,49fr)}
-@media(max-width:760px){.shelf{grid-template-columns:100%}}
+details pre{background:var(--paper);color:var(--ink);border-left:4px solid var(--yellow);padding:16px;white-space:pre-wrap;overflow-wrap:anywhere}
+.resource{display:inline-block;max-width:100%;margin:16px 10px 0 0;padding:6px 13px;font-weight:bold}
+
+
 [hidden],.reader summary{display:none!important}
 
 
 .reader{border:var(--bar) solid;margin-bottom:40px;background:var(--yellow)}
 .reader[data-type=life]{background:var(--blue)}
 .reader button{cursor:pointer;font:bold 16px Arial;padding:18px 5%;border:none;border-right:var(--bar) solid;background:var(--paper)}
-.reader button:hover{background:var(--ink);color:white}
+
 .pageBody{border-top:var(--bar) solid;background:var(--paper);min-height:55vh}
 .reader details{max-width:960px;margin:auto;padding:6%;overflow-wrap:anywhere}
 .reader h3{font-size:clamp(29px,4vw,54px);line-height:1.35;margin:14px 0}
@@ -94,21 +98,24 @@ details pre{background:var(--ink);color:white;padding:16px;white-space:pre-wrap;
 .projectRow a{display:block;padding:24px 6%;color:inherit}
 .projectRow h3{padding-right:52px}
 .projectRow button{position:absolute;right:5%;top:23px;display:flex;gap:7px;align-items:center;justify-content:center;min-height:44px;min-width:44px;border:0;background:none;color:#555650;font:14px "Microsoft YaHei",sans-serif;cursor:pointer}
-.projectRow button[aria-expanded=true],.projectRow button:hover,.projectRow a:hover h3{color:var(--blue)}
+
 .projectRow button[aria-expanded=true] svg{transform:rotate(90deg)}
-.projectRow :is(button,a):focus-visible{outline:2px solid var(--blue);outline-offset:-3px}
+
 .overview{display:grid;grid-template-rows:0fr;opacity:0;transform:translateY(-4px)}
 .overview>span{min-height:0;overflow:hidden;white-space:pre-line}
 .overview>span:before{content:'';display:block;height:10px}
 .overview[aria-hidden=false]{grid-template-rows:1fr;opacity:1;transform:none}
 nav a{position:relative}
-nav a:after{content:'';position:absolute;bottom:-4px;left:0;width:100%;height:2px;background:currentColor;transform:scaleX(0);transform-origin:left}
-nav a:is(:hover,:focus-visible):after{transform:scaleX(1)}
+nav a:after{pointer-events:none;content:'';position:absolute;bottom:2px;left:0;width:100%;height:3px;background:var(--yellow);transform:scaleX(0);transform-origin:left}
+nav a:is(:hover,:focus-visible,[aria-current]):after{transform:scaleX(1)}
 @media(max-width:760px){.projectRow button{top:20px;right:3%}}
 @media(prefers-reduced-motion:no-preference){
+ @keyframes paintTile{from{background-color:var(--paper)}}
+ .cover b:is(:nth-child(1),:nth-child(4),:nth-child(8)){animation:paintTile .42s ease-out backwards}
+ .cover b:nth-child(4){animation-delay:70ms}
+ .cover b:nth-child(8){animation-delay:140ms}
  .overview{transition:grid-template-rows .32s cubic-bezier(.22,.72,.22,1),opacity .23s,transform .28s}
  .projectRow svg,.reader button svg,footer a svg,nav a:after{transition:transform .28s ease}
- .projectRow h3,nav a,.brand,.reader button,.resource,.projectRow button{transition:color .18s,background-color .2s,transform .22s}
  .projectRow a:hover h3{transform:translateX(3px)}
  .resource:hover{transform:translateY(-2px)}
 }
@@ -119,18 +126,72 @@ details>.md{margin-top:18px}
 .md>:first-child{margin-top:0}
 .md>:last-child{margin-bottom:0}
 .md :is(h1,h2,h3,h4,h5,h6){display:block;color:inherit;font-size:1.25em;margin:1em 0 .4em;padding:0;border:0;line-height:1.5}
-.md a{color:var(--blue);text-decoration:underline}
+.md a,.resource{color:var(--ink);background:var(--paper);text-decoration:underline 3px var(--yellow);text-underline-offset:4px;text-decoration-skip-ink:none}
 .md blockquote{margin:1em 0;border-left:4px solid var(--yellow);padding-left:1em}
-.md pre{padding:14px;background:var(--ink);color:white;overflow:auto;white-space:pre}
+.md pre{padding:14px;overflow:auto;white-space:pre}
 .md :not(pre)>code,.projectRow code{background:#12131010;padding:2px 4px}
 .md table{display:block;overflow:auto;border-collapse:collapse}
 .md :is(th,td){border:1px solid;padding:5px 10px}
 
 footer a{display:grid;place-items:center;min-width:44px;min-height:44px}
 .reader button svg{display:block}
+.reader button:focus-visible{outline:none;box-shadow:inset 0 -5px var(--yellow)}
 @media(hover:hover) and (prefers-reduced-motion:no-preference){
  .projectRow button[aria-expanded=false]:hover svg{transform:translateX(3px)}
  .reader button:hover svg{transform:translateX(-4px)}
  footer a:hover svg{transform:translateY(-4px)}
 }
-figure video{display:block;width:100%;max-height:75vh;background:#121310;object-fit:contain}
+figure video{display:block;width:100%;max-height:75vh;background:var(--paper);object-fit:contain}
+
+/* Interaction colours stay legible on the blue and cream panels. */
+::selection{color:var(--ink);background:var(--yellow)}
+:is(a,button){touch-action:manipulation;-webkit-tap-highlight-color:#12131022}
+a:focus-visible{outline:2px dashed var(--ink);outline-offset:3px}
+button:focus-visible{outline:2px dashed var(--ink);outline-offset:-5px}
+:is(nav a,.brand,footer a,.reader button){color:var(--ink);background:var(--paper)}
+
+.projectRow a:is(:active,:focus-visible) h3{background:transparent;color:var(--ink)}
+.projectRow button:is(:hover,:active,:focus-visible,[aria-expanded=true]){color:var(--ink);background:transparent}
+.projectRow button:focus-visible{outline:2px dashed var(--ink);box-shadow:none}
+@media(hover:hover){
+ .brand:hover{text-decoration:underline 3px var(--yellow);text-underline-offset:4px}
+
+ .projectRow h3{text-decoration:underline;text-decoration-color:transparent;text-decoration-thickness:4px;text-underline-offset:4px}
+ .projectRow a:hover h3{text-decoration-color:var(--yellow)}
+ :is(nav a,.brand,.reader button,footer a,.md a,.projectRow button,.projectRow h3,.resource){
+  transition:color .14s,background-color .14s,transform .18s,text-decoration-color .14s
+ }
+ :is(a,button):hover:not(:active,:focus-visible),
+ .projectRow a:hover:not(:active,:focus-visible) h3,
+ nav a:hover:not(:active,:focus-visible)::after,
+ :is(.reader button,footer a,.projectRow button[aria-expanded=false]):hover:not(:active,:focus-visible) svg{
+  transition-delay:80ms
+ }
+ :is(a,button):is(:active,:focus-visible),.projectRow button[aria-expanded=true]{transition:none}
+}
+.brand{min-height:44px;overflow-wrap:anywhere}
+@media(max-width:760px){
+ body{width:94%;padding-bottom:env(safe-area-inset-bottom)}
+ .brand{max-width:100%}
+ nav{margin-left:auto}
+ .reader details{padding:20px 5% 28px;min-width:0}
+ .reader button{padding:12px 18px}
+ .reader h3{font-size:clamp(25px,7.2vw,34px);margin:10px 0}
+ .heading{padding-bottom:12px;border-bottom-width:3px}
+ .reader article{margin-top:18px;line-height:1.8}
+ .reader article,.reader .md,.reader .heading,.reader figure{max-width:100%}
+ .resource{display:flex;align-items:center;justify-content:center;min-height:46px;margin:14px 0 0;text-align:center}
+ .projectRow a{padding:18px 5%}
+ .projectRow button{top:14px;right:3%}
+ .overview>span{font-size:15px}
+ .md pre,.md table{max-width:100%;font-size:14px}
+ .md ul,.md ol{padding-left:1.4em}
+ .md :is(p,li,td){overflow-wrap:anywhere}
+ .md blockquote{padding-left:.7em}
+ main,.reader{margin-bottom:20px}
+}
+@media(max-width:360px){
+ nav{font-size:12px;gap:0}
+ nav a{padding-inline:3px}
+ .cover small{font-size:9px;letter-spacing:.6px}
+}
