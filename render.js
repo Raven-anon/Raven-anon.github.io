@@ -1,14 +1,25 @@
+const md=markdownit({html:false,breaks:true}).disable('image')
+md.validateLink=url=>!!safeLink(url)
+const inlineMd=markdownit({html:false}).disable(['image','link','autolink'])
+function markdown(node,value){
+ node.classList.add('md')
+ node.innerHTML=md.render(value||'')
+ node.querySelectorAll('a').forEach(a=>{a.target='_blank';a.rel='noopener noreferrer'})
+}
 function render(doc,data,active=-1){
  const q=s=>doc.querySelector(s)
  doc.title=q('h1').textContent=q('.brand').lastChild.textContent=data.name
  q('.cover p').textContent=data.intro
  q('#bio').textContent=data.bio
- doc.querySelectorAll('details').forEach(el=>el.remove())
+ doc.querySelectorAll('details,.reader,.projectRow').forEach(el=>el.remove())
  data.entries.forEach(([section,tag,title,summary,body,img,layout,caption,size,align,width],i)=>{
   const item=doc.createElement('details')
-  item.innerHTML='<summary><small></small><h3></h3><span></span></summary><article><p></p></article>'
+  item.innerHTML='<summary><small></small><h3></h3><span></span></summary><article><div></div></article>'
   item.dataset.id=data.entries[i][12]||section+'-'+i;const a=item.querySelector('article')
-  ;[tag,title,summary,body].forEach((v,j)=>item.querySelectorAll('small,h3,span,p')[j].textContent=v)
+  item.querySelector('small').textContent=tag
+  item.querySelector('h3').textContent=title
+  item.querySelector('span').innerHTML=inlineMd.renderInline(summary||'')
+  markdown(a.firstChild,body)
   a.style.fontSize=(size||16)+'px'
   a.style.textAlign=align||'left'
   if(img){
@@ -35,8 +46,9 @@ function safeLink(value){
 }
 function showBlocks(article,blocks){
  for(const b of blocks||[]){
-  const node=article.ownerDocument.createElement(({heading:'h4',text:'p',code:'pre',image:'figure',link:'a'})[b.type]||'p')
-  node.textContent=b.text
+  const node=article.ownerDocument.createElement(({heading:'h4',text:'div',code:'pre',image:'figure',link:'a'})[b.type]||'p')
+  if(b.type==='text')markdown(node,b.text)
+  else node.textContent=b.text
   if(b.type==='link'){
    const url=safeLink(b.url)
    node.className='resource'
@@ -56,7 +68,10 @@ function showBlocks(article,blocks){
  }
 }
 
-function enablePages(){
+function enablePages(document=window.document,editor=false){
+ const win=document.defaultView
+ let localHash=''
+
  const main=document.querySelector('main')
  const cards=[...main.querySelectorAll('details')]
  const page=document.createElement('section')
@@ -65,21 +80,44 @@ function enablePages(){
  main.after(page)
  let previous
  function back(){
+  if(editor){localHash='';route();return}
   if(history.state?.fromList)history.back()
-  else location.hash=previous.parentElement.id
+  else location.hash=panels.get(previous).parentElement.id
  }
- cards.forEach(card=>{
 
-
-  card.querySelector('summary').onclick=e=>{
+ const homeTitle=document.title
+ const panels=new Map()
+ cards.forEach((card,i)=>{
+  const panel=document.createElement('div')
+  panel.className='projectRow'
+  panel.innerHTML='<a><h3></h3><span hidden></span></a><button type="button" aria-expanded="false">+</button>'
+  const link=panel.firstChild,button=panel.lastChild,desc=link.lastChild
+  const name=card.querySelector('h3').textContent
+  link.firstChild.textContent=name
+  link.href='#post/'+card.dataset.id
+  desc.id='overview-'+i
+  desc.append(...card.querySelector('summary span').childNodes)
+  button.hidden=!desc.textContent.trim()
+  button.setAttribute('aria-controls',desc.id)
+  button.setAttribute('aria-label',name+'的概述')
+  button.onclick=()=>{
+   desc.hidden=!desc.hidden
+   button.textContent=desc.hidden?'+':'−'
+   button.setAttribute('aria-expanded',String(!desc.hidden))
+  }
+  link.onclick=e=>{
+   if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return
    e.preventDefault()
+   if(editor){localHash=link.hash;route();return}
    history.replaceState({y:scrollY},'')
-   history.pushState({fromList:true},'','#post/'+card.dataset.id)
+   history.pushState({fromList:true},'',link.hash)
    route()
   }
+  panels.set(card,panel)
+  card.replaceWith(panel)
  })
  function route(){
-  const card=cards.find(c=>'#post/'+c.dataset.id===location.hash)
+  const card=cards.find(c=>'#post/'+c.dataset.id===(editor?localHash:location.hash))
   if(!card&&!previous)return
   page.hidden=!card
   main.hidden=!!card
@@ -90,18 +128,21 @@ function enablePages(){
    copy.open=true
    const heading=document.createElement('div')
    heading.className='heading'
+   copy.querySelector('summary span').remove()
    heading.append(...copy.firstChild.childNodes)
    copy.firstChild.replaceWith(heading)
    copy.prepend(document.createElement('summary'))
    page.lastChild.append(copy)
-   page.dataset.type=card.parentElement.id
-   document.title=heading.querySelector('h3').textContent+' · '+site.name
-   scrollTo(0,0)
-   page.firstChild.focus({preventScroll:true})
+   page.dataset.type=panels.get(card).parentElement.id
+   document.title=heading.querySelector('h3').textContent+' · '+homeTitle
+   win.scrollTo(0,0)
+   if(!editor)page.firstChild.focus({preventScroll:true})
   }else{
-   document.title=site.name
-   previous.firstChild.focus({preventScroll:true})
-   if(location.hash)document.getElementById(location.hash.slice(1))?.scrollIntoView()
+   document.title=homeTitle
+   panels.get(previous).firstChild.focus({preventScroll:true})
+   if(editor)panels.get(previous).scrollIntoView({block:'center'})
+   else if(history.state?.y!=null)scrollTo(0,history.state.y)
+   else if(location.hash)document.getElementById(location.hash.slice(1))?.scrollIntoView()
    else scrollTo(0,history.state?.y||0)
   }
   previous=card
@@ -109,8 +150,10 @@ function enablePages(){
    (card?page:main).animate([{opacity:.25,transform:'translateY('+(card?26:-14)+'px)'},{opacity:1,transform:'none'}],{duration:360,easing:'cubic-bezier(.2,.8,.2,1)'})
   }
  }
+ if(editor)return
  addEventListener('popstate',route)
  addEventListener('keydown',e=>{if(e.key==='Escape'&&previous)back()})
  route()
 }
+
 

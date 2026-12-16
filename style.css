@@ -88,3 +88,25 @@ body.ready .shelf summary:hover:after{transform:translate(3px,-3px)}
 .reader h3{font-size:clamp(29px,4vw,54px);line-height:1.35;margin:14px 0}
 .heading{padding-bottom:24px;border-bottom:5px solid}
 .reader article{margin-top:30px;line-height:2}
+.projectRow{position:relative;overflow-wrap:anywhere}
+.projectRow+.projectRow{border-top:2px solid}
+.projectRow a{display:block;padding:24px calc(6% + 52px) 24px 6%}
+.projectRow a:hover{background:#103ea509}
+.projectRow span{display:block;margin-top:10px;white-space:pre-line}
+.projectRow button{position:absolute;right:4%;top:23px;width:44px;height:44px;background:transparent;border:2px solid transparent;color:var(--ink);font:30px/1 Arial;cursor:pointer}
+.projectRow button:hover,.projectRow button:focus-visible,.projectRow button[aria-expanded=true]{border-color:var(--ink);background:var(--yellow)}
+.projectRow a:focus-visible{outline:3px solid var(--blue);outline-offset:-4px}
+@media(max-width:760px){.projectRow button{top:20px}}
+.md{min-width:0;overflow-wrap:anywhere;line-height:1.9}
+article>.md{flex:1}
+details>.md{margin-top:18px}
+.md p{white-space:normal;margin:.75em 0}
+.md>:first-child{margin-top:0}
+.md>:last-child{margin-bottom:0}
+.md :is(h1,h2,h3,h4,h5,h6){display:block;color:inherit;font-size:1.25em;margin:1em 0 .4em;padding:0;border:0;line-height:1.5}
+.md a{color:var(--blue);text-decoration:underline}
+.md blockquote{margin:1em 0;border-left:4px solid var(--yellow);padding-left:1em}
+.md pre{padding:14px;background:var(--ink);color:white;overflow:auto;white-space:pre}
+.md :not(pre)>code,.projectRow code{background:#12131010;padding:2px 4px}
+.md table{display:block;overflow:auto;border-collapse:collapse}
+.md :is(th,td){border:1px solid;padding:5px 10px}
