@@ -46,7 +46,7 @@ function safeLink(value){
 }
 function showBlocks(article,blocks){
  for(const b of blocks||[]){
-  const node=article.ownerDocument.createElement(({heading:'h4',text:'div',code:'pre',image:'figure',link:'a'})[b.type]||'p')
+  const node=article.ownerDocument.createElement(({heading:'h4',text:'div',code:'pre',image:'figure',video:'figure',link:'a'})[b.type]||'p')
   if(b.type==='text')markdown(node,b.text)
   else node.textContent=b.text
   if(b.type==='link'){
@@ -55,9 +55,10 @@ function showBlocks(article,blocks){
    node.textContent=(b.text||url||'请填写有效链接')+' ↗'
    if(url){node.href=url;node.target='_blank';node.rel='noopener noreferrer'}
   }
-  if(b.type==='image'){
+  if(b.type==='image'||b.type==='video'){
    if(!b.src)continue
-   node.innerHTML='<img><figcaption></figcaption>'
+   node.innerHTML=(b.type==='video'?'<video controls playsinline preload="none"></video>':'<img>')+'<figcaption></figcaption>'
+   if(b.type==='video')node.firstChild.setAttribute('aria-label',b.text||'项目视频')
    node.firstChild.src=b.src
    node.firstChild.alt=node.lastChild.textContent=b.text
    node.style.width=b.width+'%'
@@ -90,25 +91,25 @@ function enablePages(document=window.document,editor=false){
  cards.forEach((card,i)=>{
   const panel=document.createElement('div')
   panel.className='projectRow'
-  panel.innerHTML='<a><h3></h3><span hidden></span></a><button type="button" aria-expanded="false">+</button>'
+  panel.innerHTML='<a><h3></h3><span class="overview" aria-hidden="true"><span></span></span></a><button type="button" aria-expanded="false"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.9"/></svg></button>'
   const link=panel.firstChild,button=panel.lastChild,desc=link.lastChild
   const name=card.querySelector('h3').textContent
   link.firstChild.textContent=name
   link.href='#post/'+card.dataset.id
   desc.id='overview-'+i
-  desc.append(...card.querySelector('summary span').childNodes)
+  desc.firstChild.append(...card.querySelector('summary span').childNodes)
   button.hidden=!desc.textContent.trim()
   button.setAttribute('aria-controls',desc.id)
   button.setAttribute('aria-label',name+'的概述')
   button.onclick=()=>{
-   desc.hidden=!desc.hidden
-   button.textContent=desc.hidden?'+':'−'
-   button.setAttribute('aria-expanded',String(!desc.hidden))
+   const open=button.getAttribute('aria-expanded')!=='true'
+   button.setAttribute('aria-expanded',String(open))
+   desc.setAttribute('aria-hidden',String(!open))
   }
   link.onclick=e=>{
    if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return
    e.preventDefault()
-   if(editor){localHash=link.hash;route();return}
+   if(editor){localHash=link.hash;route(!e.isTrusted);return}
    history.replaceState({y:scrollY},'')
    history.pushState({fromList:true},'',link.hash)
    route()
@@ -116,13 +117,19 @@ function enablePages(document=window.document,editor=false){
   panels.set(card,panel)
   card.replaceWith(panel)
  })
- function route(){
+ function enter(el,x,y,delay=0){
+  if(win.matchMedia('(prefers-reduced-motion: reduce)').matches)return
+  el.animate([{opacity:0,transform:'translate('+x+'px,'+y+'px)'},{opacity:1,transform:'none'}],
+   {duration:340,delay,fill:'backwards',easing:'cubic-bezier(.22,.72,.22,1)'})
+ }
+ function route(instant=false){
   const card=cards.find(c=>'#post/'+c.dataset.id===(editor?localHash:location.hash))
   if(!card&&!previous)return
+  page.querySelectorAll('video').forEach(video=>video.pause())
   page.hidden=!card
   main.hidden=!!card
   if(card){
-   page.innerHTML='<button>← 返回列表</button><div class="pageBody"></div>'
+   page.innerHTML='<button aria-label="返回列表"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24"><path d="M12 5l-7 7 7 7M20 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.9"/></svg></button><div class="pageBody"></div>'
    page.querySelector('button').onclick=back
    const copy=card.cloneNode(true)
    copy.open=true
@@ -146,11 +153,22 @@ function enablePages(document=window.document,editor=false){
    else scrollTo(0,history.state?.y||0)
   }
   previous=card
-  if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
-   (card?page:main).animate([{opacity:.25,transform:'translateY('+(card?26:-14)+'px)'},{opacity:1,transform:'none'}],{duration:360,easing:'cubic-bezier(.2,.8,.2,1)'})
-  }
+  if(instant===true)return
+  if(card){
+   enter(page,14,0)
+   enter(page.querySelector('.heading'),0,10,45)
+   enter(page.querySelector('article'),0,12,85)
+  }else enter(main,-10,0)
  }
  if(editor)return
+ if(!location.hash){
+  enter(main.querySelector('.cover div'),0,10,40)
+  enter(main.querySelector('.shelf'),0,12,90)
+  main.querySelectorAll('.cover b').forEach((tile,i)=>{
+   if([0,3,7].includes(i)&&!win.matchMedia('(prefers-reduced-motion: reduce)').matches)
+    tile.animate([{backgroundColor:'var(--paper)'},{}],{duration:420,delay:i*28,fill:'backwards',easing:'ease-out'})
+  })
+ }
  addEventListener('popstate',route)
  addEventListener('keydown',e=>{if(e.key==='Escape'&&previous)back()})
  route()
