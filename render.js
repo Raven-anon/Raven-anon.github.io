@@ -39,7 +39,10 @@ function safeLink(value){
  const v=(value||'').trim()
  if(!v||/[\x00-\x1f\\]/.test(v)||v.startsWith('//'))return ''
  try{
-  if(/^https?:\/\//i.test(v))return new URL(v).href
+  if(/^https:\/\//i.test(v)){
+   const dest=new URL(v)
+   return dest.username||dest.password?'':dest.href
+  }
   if(!v.includes(':')&&/\.(html?|pdf)([?#].*)?$/i.test(v)&&!v.startsWith('/'))return v
  }catch{}
  return ''

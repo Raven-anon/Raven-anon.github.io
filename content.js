@@ -25,7 +25,7 @@ const site = {
           "type": "link",
           "text": "一颗钻石里藏着多少光",
           "width": 100,
-          "url": "https://b23.tv/RD5piC9"
+          "url": "https://www.bilibili.com/video/BV18YxK6NEPy/"
         },
         {
           "type": "heading",
