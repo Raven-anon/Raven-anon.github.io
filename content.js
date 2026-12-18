@@ -22,10 +22,8 @@ const site = {
           "url": "https://github.com/Raven-anon/pixel-gem-renderer"
         },
         {
-          "type": "link",
-          "text": "一颗钻石里藏着多少光",
-          "width": 100,
-          "url": "https://www.bilibili.com/video/BV18YxK6NEPy/"
+          "type": "text",
+          "text": "在哔哩哔哩搜索 `BV18YxK6NEPy` 可观看《一颗钻石里藏着多少光？》。"
         },
         {
           "type": "heading",
